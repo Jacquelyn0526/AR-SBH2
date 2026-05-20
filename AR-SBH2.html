@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kuiz Masteri 7 Adat Resam Etnik Sabah</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #16a085;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --text: #2c3e50;
+            --panel-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .progress-container {
+            background: #e0e0e0;
+            height: 8px;
+            width: 100%;
+        }
+
+        .progress-bar {
+            background: var(--secondary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .notes-panel {
+            flex: 1;
+            background-color: var(--panel-bg);
+            padding: 25px;
+            overflow-y: auto;
+            border-right: 2px solid #e2e8f0;
+        }
+
+        .quiz-panel {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background-color: #fafbfc;
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 3px solid var(--secondary);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-size: 1.25rem;
+        }
+
+        h3 {
+            margin: 15px 0 8px 0;
+            color: var(--secondary);
+            font-size: 1.05rem;
+        }
+
+        p, li {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #d35400;
+        }
+
+        .phase-container {
+            display: none;
+        }
+
+        .phase-container.active {
+            display: block;
+        }
+
+        .question-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .question-card.error-flash {
+            border-color: var(--accent);
+            background-color: #fdf2f2;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .options-list {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .option-item:hover {
+            background: #e2e8f0;
+        }
+
+        .option-item input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .option-item.correct {
+            background-color: #d4edda !important;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .option-item.wrong {
+            background-color: #f8d7da !important;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .btn-container {
+            margin-top: 10px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #1a252f;
+        }
+
+        .status-msg {
+            font-weight: bold;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 850px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .notes-panel, .quiz-panel {
+                flex: none;
+                height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Sistem Kuiz Masteri Berantarmuka Nota: 7 Adat Resam Kebudayaan Sabah</h1>
+        <div id="stage-indicator" style="font-size: 0.9rem; color: #16a085; font-weight: bold;">Fasa 1: Kaum Bisaya (Tarian Alai Bubu)</div>
+    </header>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="p-bar"></div>
+    </div>
+
+    <div class="main-container">
+        <div class="notes-panel" id="notes-content"></div>
+
+        <div class="quiz-panel">
+            <div id="phase1-ui" class="phase-container active">
+                <h2>Ujian Fasa 1: Kaum Bisaya (25 Soalan)</h2>
+                <div id="p1-questions"></div>
+                <div class="btn-container"><button onclick="checkPhase(1)">Sahkan Jawapan Fasa 1</button><div id="p1-msg" class="status-msg"></div></div>
+            </div>
+
+            <div id="phase2-ui" class="phase-container">
+                <h2>Ujian Fasa 2: Kaum Tidung (25 Soalan)</h2>
+                <div id="p2-questions"></div>
+                <div class="btn-container"><button onclick="checkPhase(2)">Sahkan Jawapan Fasa 2</button><div id="p2-msg" class="status-msg"></div></div>
+            </div>
+
+            <div id="phase3-ui" class="phase-container">
+                <h2>Ujian Fasa 3: Kaum Orang Sungai (25 Soalan)</h2>
+                <div id="p3-questions"></div>
+                <div class="btn-container"><button onclick="checkPhase(3)">Sahkan Jawapan Fasa 3</button><div id="p3-msg" class="status-msg"></div></div>
+            </div>
+
+            <div id="phase4-ui" class="phase-container">
+                <h2>Ujian Fasa 4: Kaum Brunei - Pertunangan (25 Soalan)</h2>
+                <div id="p4-questions"></div>
+                <div class="btn-container"><button onclick="checkPhase(4)">Sahkan Jawapan Fasa 4</button><div id="p4-msg" class="status-msg"></div></div>
+            </div>
+
+            <div id="phase5-ui" class="phase-container">
+                <h2>Ujian Fasa 5: Kaum Bajau (25 Soalan)</h2>
+                <div id="p5-questions"></div>
+                <div class="btn-container"><button onclick="checkPhase(5)">Sahkan Jawapan Fasa 5</button><div id="p5-msg" class="status-msg"></div></div>
+            </div>
+
+            <div id="phase6-ui" class="phase-container">
+                <h2>Ujian Fasa 6: Kaum Brunei - Perkahwinan (25 Soalan)</h2>
+                <div id="p6-questions"></div>
+                <div class="btn-container"><button onclick="checkPhase(6)">Sahkan Jawapan Fasa 6</button><div id="p6-msg" class="status-msg"></div></div>
+            </div>
+
+            <div id="phase7-ui" class="phase-container">
+                <h2>Ujian Fasa 7: Kaum Murut Suku Tahol (25 Soalan)</h2>
+                <div id="p7-questions"></div>
+                <div class="btn-container"><button onclick="checkPhase(7)">Sahkan Jawapan Fasa 7</button><div id="p7-msg" class="status-msg"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATABASE NOTA PADAT KOMPREHENSIF (1 - 7)
+        const notesData = {
+            1: `<h2>1. KAUM BISAYA KEPERCAYAAN MISTIK: TARIAN ALAI BUBU</h2>
+                <p>Masyarakat etnik Bisaya di Sabah mewarisi ritual mistik purba yang dikenali sebagai <strong>Tarian Alai Bubu</strong>. Seni persembahan ini merupakan gabungan elemen tarian tradisional, mantera ghaib, dan kepercayaan animisme silam.</p>
+                <h3>📍 Asal-Usul & Konsep Alai Bubu</h3>
+                <ul>
+                    <li><strong>Etimologi:</strong> Alai Bubu membawa erti <span class="highlight">"Tarian Melalaikan Bubu"</span>. Ia merupakan satu ritual memukau objek mati (bubu) menggunakan bantuan entiti ghaib.</li>
+                    <li><strong>Penyediaan Struktur Bubu:</strong> Sebuah bubu buluh (alat menangkap ikan) dihias sedemikian rupa agar kelihatan seperti manusia. Bubu dipakaikan baju, kain sarung, dan bahagian atasnya <span class="highlight">diselimutkan dengan kain hitam</span> bagi melambangkan kepala manusia.</li>
+                </ul>
+                <h3>🔮 Mantera Ritual & Manifestasi Mistik</h3>
+                <ul>
+                    <li><strong>Pawangi / Bomoh Bisaya:</strong> Upacara mistik ini dipimpin oleh seorang bomoh khusus yang mahir membaca barisan jampi mantera purba untuk memanggil roh halus masuk ke dalam bubu.</li>
+                    <li><strong>Fenomena Transendental:</strong> Sebaik roh meresap masuk, bubu mati tersebut akan mula <span class="highlight">bergerak, melompat, dan menari secara agresif</span> serta liar tanpa mampu dikawal oleh kekuatan fizikal manusia yang memegangnya.</li>
+                    <li><strong>Tujuan Utama:</strong> Digunakan sejak zaman nenek moyang untuk menyembuhkan penyakit misteri, memohon perlindungan kampung daripada malapetaka, serta merayakan pesta kesyukuran setelah <span class="highlight">tamat musim menuai padi</span>.</li>
+                </ul>`,
+
+            2: `<h2>2. KAUM TIDUNG: ADAT PASAK INDUNG ATAU NAIK BUAI</h2>
+                <p>Masyarakat etnik Tidung di Sabah mempunyai ritual tradisi kelahiran yang sangat penting bagi menjamin keselamatan rohani bayi, iaitu <strong>Adat Pasak Indung (Naik Buai)</strong>.</p>
+                <h3>📍 Pengenalan & Matlamat Ritual</h3>
+                <ul>
+                    <li><strong>Konsep Asas:</strong> Pasak Indung bermaksud "memasang pasak ibu" atau menetapkan semangat asal bayi. Ia merupakan ritual <span class="highlight">memasukkan bayi ke dalam buaian beradat</span> untuk kali pertama.</li>
+                    <li><strong>Tujuan Utama:</strong> Memohon perlindungan daripada gangguan makhluk halus, menolak bala (sogit alam), serta mendoakan agar anak membesar dengan sihat dan mempunyai tatasusila yang tinggi.</li>
+                </ul>
+                <h3>🌿 Bahan Kelengkapan Tradisional</h3>
+                <ul>
+                    <li><strong>Struktur Buaian:</strong> Diperbuat daripada kain berlapis-lapis (biasanya kain kuning atau sarung tenunan khusus) yang digantung menggunakan tali rotan tebal.</li>
+                    <li><strong>Elemen Hiasan Wajib:</strong> Buaian dihiasi dengan <span class="highlight">daun sirih, pinang, daun piring-piring, dan beberapa jenis kuih tradisional</span> seperti penyaram dan cincin sebagai simbol kemurnian rezeki.</li>
+                    <li><strong>Upacara Cukur Rambut:</strong> Seiring dengan buaian yang dihayun perlahan, upacara mencukur rambut bayi dijalankan oleh tetua adat atau imam. Rambut yang dicukur dimasukkan ke dalam <span class="highlight">buah kelapa muda</span> yang telah dipotong bahagian atasnya.</li>
+                </ul>`,
+
+            3: `<h2>3. KAUM ORANG SUNGAI DI PITAS: ADAT BETIMBANG</h2>
+                <p>Etnik Orang Sungai yang mendiami daerah Pitas mengamalkan ritual unik yang dikenali sebagai <strong>Adat Betimbang</strong>. Adat ini berkait rapat dengan perlindungan kesihatan dan keselamatan ahli keluarga daripada badi atau nasib malang.</p>
+                <h3>📍 Falsafah & Konsep Betimbang</h3>
+                <ul>
+                    <li><strong>Definisi:</strong> Betimbang bermaksud "menimbang". Ia merupakan ritual fizikal di mana <span class="highlight">seseorang individu (biasanya kanak-kanak atau pesakit) akan ditimbang berat badannya</span> menggunakan alat timbangan kayu tradisional.</li>
+                    <li><strong>Tujuan Ritual:</strong> Dilakukan apabila seseorang sering ditimpa penyakit misteri, dilahirkan pada bulan yang dianggap "panas" (seperti bulan Safar), atau bagi menunaikan nazar keluarga untuk <span class="highlight">membuang sial/nasib buruk</span>.</li>
+                </ul>
+                <h3>⚖️ Proses Pelaksanaan & Imbangan</h3>
+                <ul>
+                    <li><strong>Bahan Imbangan (Replika):</strong> Sebagai pengimbang berat badan subjek di atas dacing kayu, pihak keluarga akan menyediakan barangan makanan atau barangan adat pada talam sebelah lagi. Barang pengimbang tersebut termasuklah <span class="highlight">beras, buah kelapa, gula pasir, garam, atau sebatang lilin lebah</span>.</li>
+                    <li><strong>Pengagihan Barangan:</strong> Selesai proses menimbang dan bacaan doa tolak bala oleh ketua adat, kesemua barang makanan yang dijadikan pengimbang tersebut akan <span class="highlight">disedekahkan sepenuhnya kepada penduduk kampung atau golongan fakir</span> sebagai simbolik penebusan dan pembersihan diri.</li>
+                </ul>`,
+
+            4: `<h2>4. KAUM BRUNEI: ADAT PERTUNANGAN</h2>
+                <p>Masyarakat Brunei di Sabah (kebanyakannya di Papar, Beaufort, dan Sipitang) mengamalkan sistem <strong>Adat Pertunangan</strong> yang sangat tertib, bersopan, dan dipenuhi protokol adat Melayu Islam yang mendalam.</p>
+                <h3>📍 Tahap Merisik (Menghantar Utusan)</h3>
+                <ul>
+                    <li><strong>Membuka Mulut:</strong> Pihak keluarga teruna akan menghantar rombongan kecil wanita (tetua) yang diwakili oleh ibu atau mak cik untuk menyuarakan hasrat hati serta menyiasat status gadis samada sudah berpunya atau belum.</li>
+                </ul>
+                <h3>💍 Majlis Menghantar Tanda & Barang Hantaran</h3>
+                <ul>
+                    <li><strong>Penyerahan Cincin Tanda:</strong> Setelah persetujuan dicapai, majlis rasmi diadakan. Pihak lelaki akan membawa <span class="highlight">Cincin Gantian / Cincin Tanda</span> (biasanya emas murni) sebagai simbol ikatan awal yang sah di bawah persetujuan keluarga.</li>
+                    <li><strong>Hantaran Adat (Tepak Sirih):</strong> Kehadiran <span class="highlight">Tepak Sirih Lengkap</span> menjadi kepala segala hantaran. Sirih, pinang, kapur, dan gambir melambangkan ikatan perjanjian yang suci, beradat, dan rasmi.</li>
+                    <li><strong>Penetapan Tempoh & Denda Adat:</strong> Semasa majlis ini juga, kedua-dua belah pihak akan berbincang secara terbuka mengenai jumlah hantaran belanja (berian), tarikh nikah, serta denda adat sekiranya <span class="highlight">salah satu pihak memutuskan pertunangan tanpa alasan kukuh</span> (biasanya denda ganti rugi dua kali ganda daripada nilai hantaran).</li>
+                </ul>`,
+
+            5: `<h2>5. KAUM BAJAU: ADAT DAN PANTANG LARANG KEMATIAN</h2>
+                <p>Masyarakat etnik Bajau (Sama-Bajau) di Sabah memelihara **Adat dan Pantang Larang Kematian** yang sangat ketat demi menjaga ketenteraman roh si mati serta melindungi ahli keluarga yang masih hidup daripada gangguan mistik.</p>
+                <h3>📍 Pengurusan Jenazah & Penghormatan</h3>
+                <ul>
+                    <li><strong>Pemberitahuan Kematian:</strong> Sebaik sahaja berlaku kematian, pukulan gong atau pengumuman khas dibuat. Jiran tetangga akan segera datang membantu menguruskan jenazah secara Islam.</li>
+                </ul>
+                <h3>🚫 Pantang Larang Utama Semasa Kematian</h3>
+                <ul>
+                    <li><strong>Larangan Melangkah Mayat:</strong> Haiwan peliharaan (terutamanya <span class="highlight">kucing hitam</span>) dilarang sama sekali daripada melangkah atau mendekati jenazah kerana dipercayai boleh membangkitkan mayat atau mendatangkan badi buruk yang besar.</li>
+                    <li><strong>Pantang Larang Bising & Menangis:</strong> Ahli keluarga dilarang meratapi pemergian si mati dengan <span class="highlight">tangisan yang terlalu meraung-raung</span> atau menjerit-jerit, kerana dipercayai akan menyiksa perjalanan roh di alam barzakh.</li>
+                    <li><strong>Kawalan Rumah (Menjaga Pelita):</strong> Sepanjang jenazah berada di dalam rumah sebelum dikebumikan, <span class="highlight">sebuah pelita minyak api atau lilin wajib dinyalakan</span> di sisi jenazah atau di sudut rumah untuk menghalang kehadiran entiti ghaib negatif. Ahli keluarga juga dilarang tidur berdekatan jenazah secara sendirian.</li>
+                </ul>`,
+
+            6: `<h2>6. KAUM BRUNEI: ADAT PERKAHWINAN (ISTIADAT BADAK-BADAK MANDI & MALAM BERINAI)</h2>
+                <p>Adat perkahwinan etnik Brunei Sabah dipenuhi dengan silsilah upacara yang gilang-gemilang. Dua ritual yang paling penting ialah **Istiadat Badak-Badak Mandi** dan **Malam Berinai**.</p>
+                <h3>📍 Istiadat Badak-Badak Mandi (Mandi Berbedak)</h3>
+                <ul>
+                    <li><strong>Konsep Ritual:</strong> Merupakan upacara pembersihan fizikal dan spiritual bakal pengantin sebelum hari akad nikah. Pengantin akan didudukan di atas pentas khas atau di halaman rumah.</li>
+                    <li><strong>Bahan Utama Lulur:</strong> Tubuh dan muka pengantin akan dilulur menggunakan <span class="highlight">Bedak Sejuk Tradisional</span> yang dicampur dengan air mawar dan adunan herba wangi. Ahli keluarga terdekat bergilir-gilir merenjiskan air bunga dan menyapu bedak tersebut sebagai tanda restu.</li>
+                </ul>
+                <h3>💅 Malam Berinai (Malam Berbedak Pengantin)</h3>
+                <ul>
+                    <li><strong>Adat Berhias:</strong> Dijalankan pada sebelah malam sebelum hari persandingan. Jari-jemari tangan dan kaki pengantin akan dihiasi dengan <span class="highlight">daun inai asli yang ditumbuk halus</span>.</li>
+                    <li><strong>Tepung Tawar:</strong> Sambil pengantin duduk di pelaminan, para tetamu kehormat (biasanya berjumlah ganjil seperti 7 orang) akan melakukan <span class="highlight">upacara menepung tawar</span> menggunakan beras kunyit, bertih, dan merenjis air mawar untuk menolak bala serta menaikkan seri wajah pengantin.</li>
+                </ul>`,
+
+            7: `<h2>7. KAUM MURUT SUKU TAHOL: ADAT KEMATIAN TRADISI TAJAU</h2>
+                <p>Kaum Murut Suku Tahol di Sabah memelihara salah satu adat kematian kuno yang paling unik di dunia, iaitu **Adat Kematian Tradisi Tajau (Tempayan)**.</p>
+                <h3>📍 Pengenalan & Fungsi Tajau (Tempayan)</h3>
+                <ul>
+                    <li><strong>Konsep Utama:</strong> Dalam tradisi asal kuno Murut Tahol, mayat si mati tidak dikuburkan secara terus di dalam tanah menggunakan keranda kayu biasa, sebaliknya <span class="highlight">dimasukkan ke dalam sebuah tempayan seramik besar yang dikenali sebagai Tajau</span>.</li>
+                    <li><strong>Nilai Warisan Tajau:</strong> Tajau bukan sekadar bekas pengebumian, tetapi merupakan simbol status sosial, harta pusaka berharga tinggi, dan penghormatan terakhir yang paling agung buat si mati.</li>
+                </ul>
+                <h3>💀 Proses Pengebumian Di Dalam Tajau</h3>
+                <ul>
+                    <li><strong>Fleksi Mayat:</strong> Untuk membolehkan jenazah masuk ke dalam ruang tempayan yang mempunyai bukaan mulut yang terhad, mayat akan diletakkan dalam <span class="highlight">posisi janin (merapat lutut ke dada)</span> dengan penuh cermat.</li>
+                    <li><strong>Penyimpanan & Tulang:</strong> Tempayan tersebut kemudiannya ditutup rapat menggunakan penutup khas atau gong lama, lalu dimeterai menggunakan damar pokok. Selepas beberapa tahun, apabila daging mayat telah reput sepenuhnya, pihak keluarga akan mengadakan ritual susulan untuk <span class="highlight">membersihkan tulang-belulang</span> sebelum dipindahkan ke tempayan kecil yang kekal (pengebumian sekunder).</li>
+                </ul>`
+        };
+
+        const quizQuestions = {
+            1: [
+                { id: "q1_1", text: "1. Apakah maksud istilah 'Alai Bubu' dalam bahasa etnik Bisaya?", options: { A: "Tarian menuai padi bersama", B: "Tarian melalaikan bubu menangkap ikan menggunakan kuasa mistik", C: "Upacara memotong buluh hutan", D: "Pesta perkahwinan campur" }, correct: "B" },
+                { id: "q1_2", text: "2. Apakah objek mati yang dihias menggunakan pakaian manusia dalam tarian Alai Bubu?", options: { A: "Tikar mengkuang", B: "Bubu buluh penangkap ikan", C: "Piala tembaga Gadur", D: "Keris warisan" }, correct: "B" },
+                { id: "q1_3", text: "3. Kain berwarna apakah yang dibalut pada bahagian atas bubu sebagai replika kepala?", options: { A: "Kain kuning diraja", B: "Kain hitam", C: "Kain putih sutera", D: "Kain merah baldu" }, correct: "B" },
+                { id: "q1_4", text: "4. Siapakah ketua upacara yang membacakan jampi mantera dalam adat Alai Bubu?", options: { A: "Imam Kampung", B: "Pawangi / Bomoh Bisaya", C: "Bobolizan Rungus", D: "Tok Kadi" }, correct: "B" },
+                { id: "q1_5", text: "5. Apakah manifestasi fizikal yang berlaku apabila roh halus memasuki bubu buluh?", options: { A: "Bubu bertukar menjadi emas", B: "Bubu bergerak, melompat, dan menari secara agresif", C: "Bubu mengeluarkan bau kasturi", D: "Bubu hancur berkecai" }, correct: "B" },
+                { id: "q1_6", text: "6. Apakah fungsi utama pelaksanaan tarian mistik Alai Bubu purba?", options: { A: "Denda adat Langkah Sungai", B: "Ritual penyembuhan penyakit dan perlindungan kampung", C: "Menentukan harga hantaran", D: "Upacara menukarkan pakaian balu" }, correct: "B" },
+                { id: "q1_7", text: "7. Persembahan Alai Bubu sering diadakan bagi meraikan pesta kesyukuran selepas...", options: { A: "Musim menoreh getah", B: "Tamat musim menuai padi", C: "Permulaan musim berburu", D: "Musim tengkujuh" }, correct: "B" },
+                { id: "q1_8", text: "8. Bagaimanakah sifat pergerakan bubu apabila roh ghaib telah meresap masuk?", options: { A: "Kaku tidak bergerak", B: "Sangat liar, agresif dan sukar dikawal logik", C: "Bergerak perlahan mengikut kompas", D: "Terbang lurus ke atas" }, correct: "B" },
+                { id: "q1_9", text: "9. Tarian Alai Bubu merupakan cerminan pegangan lama masyarakat yang berasaskan...", options: { A: "Monoteisme sekular", B: "Kepercayaan animisme / pagan purba", C: "Falsafah sains moden", D: "Adat bertongkat" }, correct: "B" },
+                { id: "q1_10", text: "10. Pengawalan bubu sewaktu menari memerlukan gandingan tenaga manusia yang digerakkan oleh...", options: { A: "Tali gantung mekanikal", B: "Kuasa mistik roh halus yang dipanggil", C: "Tiupan angin kipas", D: "Tarikan magnet bumi" }, correct: "B" },
+                { id: "q1_11", text: "11. Di manakah kawasan geografi utama penempatan asal komuniti Bisaya di Sabah?", options: { A: "Ranau", B: "Beaufort dan sungai pedalaman", C: "Kudat", D: "Pulau Banggi" }, correct: "B" },
+                { id: "q1_12", text: "12. Apakah pakaian asas yang dikenakan pada badan bubu untuk mencerminkan identiti manusia?", options: { A: "Baju kurung moden", B: "Baju dan kain sarung tradisional", C: "Kain kapan putih", D: "Daun pisang kering" }, correct: "B" },
+                { id: "q1_13", text: "13. Semasa bubu menari secara agresif, siapakah yang memegang struktur buluh tersebut?", options: { A: "Pawangi sahaja", B: "Beberapa orang lelaki yang bertindak sebagai pembantu", C: "Pengantin baharu", D: "Kanak-kanak perempuan" }, correct: "B" },
+                { id: "q1_14", text: "14. Apakah muzik iringan yang digunakan semasa persembahan ritual Alai Bubu dijalankan?", options: { A: "Gitar elektrik", B: "Paluan gong tradisional atau zikir mantera", C: "Tiupan seruling moden", D: "Keadaan sunyi sepi" }, correct: "B" },
+                { id: "q1_15", text: "15. Apakah kesan sosial ritual Alai Bubu sekiranya berjaya disempurnakan?", options: { A: "Kampung mendapat sial", B: "Keamanan kampung terpelihara dan penyakit dihalau", C: "Hasil tanaman padi layu", D: "Pintu sempadan etnik ditutup" }, correct: "B" },
+                { id: "q1_16", text: "16. Mengapakah bubu buluh dipilih sebagai alat utama ritual Alai Bubu?", options: { A: "Harganya sangat mahal", B: "Berkait rapat dengan kehidupan utama menangkap ikan", C: "Arahan daripada sultan purba", D: "Mudah dibakar" }, correct: "B" },
+                { id: "q1_17", text: "17. Bolehkah jampi mantera Alai Bubu dibaca oleh individu biasa secara suka-suka?", options: { A: "Ya, sesiapa sahaja boleh", B: "Tidak, hanya boleh dibaca oleh Pawangi bertauliah adat", C: "Hanya ketua kampung", D: "Dihafal oleh kanak-kanak" }, correct: "B" },
+                { id: "q1_18", text: "18. Kepercayaan mistik dalam Alai Bubu mengajar kita bahawa etnik Bisaya lama menganggap...", options: { A: "Alam sekitar tidak bernyawa", B: "Setiap benda mempunyai semangat/penunggu ghaib", C: "Sains mengatasi semua perkara", D: "Dunia ini rata" }, correct: "B" },
+                { id: "q1_19", text: "19. Apakah hiasan tambahan yang diletakkan pada bahagian kepala kain hitam bubu?", options: { A: "Topi besi", B: "Hiasan bunga atau dedaun menyerupai rambut", C: "Kacamata hitam", D: "Topeng plastik" }, correct: "B" },
+                { id: "q1_20", text: "20. Jika bubu mula melompat terlalu tinggi, apakah tindakan pemegang?", options: { A: "Melepaskan bubu tersebut", B: "Mengimbangi pergerakan mengikut rentak hayunan roh", C: "Menyiram air garam", D: "Melarikan diri" }, correct: "B" },
+                { id: "q1_21", text: "21. Apakah sifat utama bahasa mantera yang dibacakan oleh Pawangi Bisaya?", options: { A: "Menggunakan bahasa Inggeris kuno", B: "Menggunakan bahasa Bisaya purba bersulam dialek ghaib", C: "Bahasa Arab sepenuhnya", D: "Sajak moden" }, correct: "B" },
+                { id: "q1_22", text: "22. Waktu manakah yang dianggap paling sesuai untuk menjalankan ritual Alai Bubu?", options: { A: "Awal pagi waktu subuh", B: "Waktu malam atau lewat senja", C: "Tepat jam 12 tengah hari", D: "Waktu hujan panas" }, correct: "B" },
+                { id: "q1_23", text: "23. Kehadiran kain hitam sebagai kepala melambangkan konsep apa dalam animisme Bisaya?", options: { A: "Zaman kegelapan teknologi", B: "Simbol misteri dan ruang pengisian roh halus", C: "Tanda berkabung", D: "Warna rasmi berburu" }, correct: "B" },
+                { id: "q1_24", text: "24. Bagaimanakah cara menamatkan tarian Alai Bubu sekiranya roh sudah lama menari?", options: { A: "Memotong baju bubu dengan parang", B: "Pawangi membaca mantera pemulangan roh ke alam asal", C: "Menembak bubu dengan senapang", D: "Membiarkan bubu sehingga hancur sendiri" }, correct: "B" },
+                { id: "q1_25", text: "25. Apakah nilai murni yang dikekalkan melalui pemeliharaan sejarah Tarian Alai Bubu?", options: { A: "Kepakaran membina senjata api", B: "Menghargai keunikan warisan sejarah dan jati diri etnik", C: "Menggalakkan amalan sihir moden", D: "Meningkatkan hasil tangkapan ikan" }, correct: "B" }
+            ],
+            2: [
+                { id: "q2_1", text: "1. Apakah maksud sebenar perkataan 'Pasak Indung' dalam adat Kaum Tidung?", options: { A: "Memotong kayu bumbung", B: "Memasang pasak ibu / menetapkan semangat bayi", C: "Menimbang berat kelapa", D: "Menangkap ikan di muara" }, correct: "B" },
+                { id: "q2_2", text: "2. Adat Pasak Indung adalah upacara memotong rambut dan memasukkan bayi ke dalam...", options: { A: "Tempayan Tajau", B: "Buaian beradat untuk kali pertama", C: "Dacing kayu timbangan", D: "Sampan tradisional" }, correct: "B" },
+                { id: "q2_3", text: "3. Apakah matlamat utama pelaksanaan Adat Pasak Indung bagi bayi?", options: { A: "Menentukan status waris harta", B: "Memohon perlindungan ghaib dan menolak bala", C: "Mengajar anak berenang", D: "Mencari nama komersial" }, correct: "B" },
+                { id: "q2_4", text: "4. Apakah bahan asas yang digunakan untuk membina struktur buaian beradat Kaum Tidung?", options: { A: "Kepingan papan jati", B: "Kain berlapis-lapis digantung tali rotan", C: "Kulit kayu belian", D: "Ayam jantan Rundukan" }, correct: "B" },
+                { id: "q2_5", text: "5. Kain warna apakah yang sering mendominasi lapisan utama buaian Pasak Indung?", options: { A: "Kain hitam", B: "Kain kuning atau tenunan adat", C: "Kain hijau lumut", D: "Kain kelabu" }, correct: "B" },
+                { id: "q2_6", text: "6. Daun apakah yang dijadikan hiasan gantung wajib pada struktur buaian bayi Tidung?", options: { A: "Daun pisang hutan", B: "Daun sirih dan daun piring-piring", C: "Daun langir kuno", D: "Daun bidara kering" }, correct: "B" },
+                { id: "q2_7", text: "7. Jenis kuih tradisional manakah yang digantung pada buaian sebagai simbol kemurnian rezeki?", options: { A: "Kuih lapis moden", B: "Kuih penyaram dan kuih cincin", C: "Kuih baulu kelapa", D: "Dodol durian" }, correct: "B" },
+                { id: "q2_8", text: "8. Ke dalam objek manakah rambut bayi yang telah dicukur dimasukkan semasa upacara berjalan?", options: { A: "Ke dalam bekas tembaga Gadur", B: "Ke dalam buah kelapa muda yang dipotong atasnya", C: "Ke dalam bungkusan Damakan", D: "Ke dalam beg kain hitam" }, correct: "B" },
+                { id: "q2_9", text: "9. Siapakah yang biasanya ditugaskan untuk melakukan upacara cukur rambut bayi Tidung?", options: { A: "Kanak-kanak perempuan", B: "Tetua adat atau imam", C: "Pawangi Alai Bubu", D: "Sahabat baik bapa bayi" }, correct: "B" },
+                { id: "q2_10", text: "10. Apakah kepentingan buah kelapa muda dalam adat cukur rambut Pasak Indung?", options: { A: "Sebagai bahan minuman tetamu", B: "Simbol kesucian dan tempat menyimpan rambut awal bayi", C: "Sebagai alat imbangan dacing", D: "Alat memukul bunyi-bunyian" }, correct: "B" },
+                { id: "q2_11", text: "11. Apakah yang dilakukan kepada buaian semasa bacaan doa kesyukuran berjalan?", options: { A: "Dibiarkan kaku", B: "Dihayun perlahan-lahan mengikut rentak zikir", C: "Diturunkan ke lantai", D: "Dibakar sebahagian kainnya" }, correct: "B" },
+                { id: "q2_12", text: "12. Etnik Tidung di Sabah kebanyakannya menetap di kawasan geografi mana?", options: { A: "Tanah Tinggi Ranau", B: "Pesisir pantai timur seperti Tawau dan Sandakan", C: "Pedalaman Sipitang", D: "Kuala Penyu" }, correct: "B" },
+                { id: "q2_13", text: "13. Adat Pasak Indung lazimnya diadakan apabila bayi berusia berapa hari/bulan?", options: { A: "Serta-merta selepas lahir 1 jam", B: "Selepas bayi gugur tali pusat atau beberapa bulan awal kelahiran", C: "Apabila anak berumur 7 tahun", D: "Selepas anak pandai berjalan" }, correct: "B" },
+                { id: "q2_14", text: "14. Mengapakah daun piring-piring digunakan dalam hiasan buaian?", options: { A: "Harganya sangat murah", B: "Mempunyai nilai simbolik pelindung semangat dan ubat tradisional", C: "Untuk dijadikan makanan bayi", D: "Arahan rasmi persatuan" }, correct: "B" },
+                { id: "q2_15", text: "15. Apakah maksud tersirat di sebalik kuih cincin yang digantung pada buaian?", options: { A: "Simbol kemewahan harta emas", B: "Harapan rezeki yang berterusan dan tatanan hidup baik", C: "Ubat penenang bayi", D: "Hadiah untuk ketua kampung" }, correct: "B" },
+                { id: "q2_16", text: "16. Tetamu yang hadir ke majlis Pasak Indung biasanya akan dihadiahkan dengan apa?", options: { A: "Senjata Tajau", B: "Bunga telur atau makanan beradat", C: "Sirih Damakan", D: "Wang RM100" }, correct: "B" },
+                { id: "q2_17", text: "17. Adakah upacara Pasak Indung bercampur dengan elemen keagamaan Islam pada fasa moden?", options: { A: "Tidak, ia dilarang", B: "Ya, diiringi dengan selawat, bacaan berzanji, dan doa selamat", C: "Hanya menggunakan mentera animisme", D: "Dijalankan secara rahsia tanpa tetamu" }, correct: "B" },
+                { id: "q2_18", text: "18. Bagaimanakah keadaan bayi semasa dimasukkan ke dalam buaian?", options: { A: "Dipakaikan pakaian tradisional lengkap yang indah", B: "Dibalut dengan kain hitam sepenuhnya", C: "Dibiarkan tanpa pakaian", D: "Diletakkan dalam kedudukan janin" }, correct: "B" },
+                { id: "q2_19", text: "19. Apakah rotan tebal yang digunakan untuk menggantung buaian melambangkan apa?", options: { A: "Kelemahan struktur rumah", B: "Kekuatan ikatan kekeluargaan dan perlindungan fizikal", C: "Alat berburu binatang", D: "Tanda denda adat" }, correct: "B" },
+                { id: "q2_20", text: "20. Rambut bayi yang disimpan di dalam kelapa muda akhirnya akan diapakan?", options: { A: "Dibuang ke dalam api", B: "Ditanam di tanah subur atau dihanyutkan ke air mengalir mengikut tradisi", C: "Diberikan kepada bomoh", D: "Disimpan di dalam Kipil" }, correct: "B" },
+                { id: "q2_21", text: "21. Apakah kesan emosi yang ingin diterapkan kepada keluarga melalui majlis Pasak Indung?", options: { A: "Rasa takut kepada penunggu", B: "Kesyukuran atas kurniaan zuriat dan keakraban komuniti", C: "Perasaan bersalah terhadap alam", D: "Persaingan harta hantaran" }, correct: "B" },
+                { id: "q2_22", text: "22. Kehadiran kuih penyaram dalam hiasan adat melambangkan bentuk apa?", options: { A: "Bulan bintang kebesaran", B: "Simbol payung perlindungan dan rezeki melimpah", C: "Alat muzik rempana", D: "Keris pusaka" }, correct: "B" },
+                { id: "q2_23", text: "23. Adakah bapa bayi memainkan peranan dalam majlis Naik Buai ini?", options: { A: "Tidak boleh hadir langsung", B: "Ya, menyambut tetamu, menyediakan kelengkapan, dan mengaminkan doa", C: "Menari tarian Pinakang", D: "Menimbang berat kelapa" }, correct: "B" },
+                { id: "q2_24", text: "24. Apakah yang dilarang dilakukan semasa bayi berada di dalam buaian beradat?", options: { A: "Membaca selawat nabi", B: "Membuat bising melampau atau mengejutkan bayi secara kasar", C: "Merenjis air mawar", D: "Menghidangkan kuih cincin" }, correct: "B" },
+                { id: "q2_25", text: "25. Mengekalkan adat Pasak Indung membuktikan etnik Tidung sangat mementingkan...", options: { A: "Kesihatan rohani dan jasmani generasi masa depan sejak awal lahir", B: "Industri pembuatan buaian besi", C: "Perdagangan kain kuning barat", D: "Sistem kasta masyarakat" }, correct: "B" }
+            ],
+            3: [
+                { id: "q3_1", text: "1. Apakah maksud perkataan 'Betimbang' dalam budaya Orang Sungai di Pitas?", options: { A: "Memotong rambut bayi", B: "Menimbang berat badan subjek menggunakan alat tradisional", C: "Berbalas pantun malam hari", D: "Menggantung sapu tangan" }, correct: "B" },
+                { id: "q3_2", text: "2. Siapakah golongan sasaran utama yang biasanya menjalani Adat Betimbang?", options: { A: "Pengantin baharu sebelum bersanding", B: "Kanak-kanak atau individu yang sering sakit misteri", C: "Ketua kampung yang baru dilantik", D: "Pawangi tarian Alai Bubu" }, correct: "B" },
+                { id: "q3_3", text: "3. Menurut kepercayaan, kanak-kanak yang dilahirkan pada bulan apakah yang diwajibkan menjalani Adat Betimbang untuk buang sial?", options: { A: "Bulan Syawal yang mulia", B: "Bulan Safar (dianggap bulan panas)", C: "Bulan Ramadan waktu puasa", D: "Bulan Zulhijjah" }, correct: "B" },
+                { id: "q3_4", text: "4. Apakah matlamat utama pelaksanaan Adat Betimbang dalam keluarga Orang Sungai?", options: { A: "Menentukan mas kahwin", B: "Membuang nasib sial, badi, dan memohon kesembuhan penyakit", C: "Mengukur ketinggian fizikal anak", D: "Menghalau kucing hitam" }, correct: "B" },
+                { id: "q3_5", text: "5. Apakah alat fizikal yang digunakan untuk menimbang subjek dalam upacara ini?", options: { A: "Penimbang digital moden", B: "Dacing kayu tradisional berukuran besar", C: "Tali rotan gantung bumbung", D: "Tempayan Tajau" }, correct: "B" },
+                { id: "q3_6", text: "6. Apakah yang diletakkan pada talam penimbang sebelah lagi sebagai pengimbang berat badan subjek?", options: { A: "Emas murni dan keris bersarung", B: "Barangan makanan seperti beras, kelapa, gula, garam atau lilin", C: "Khinzir korban Sogit", D: "Buaian kain kuning berlapis" }, correct: "B" },
+                { id: "q3_7", text: "7. Bahan pengimbang dacing 'lilin lebah' melambangkan simbolik apa dalam ritual?", options: { A: "Simbol kemewahan harta benda", B: "Penerang kehidupan dan penghalau kegelapan nasib sial", C: "Bahan membuat bedak sejuk", D: "Hadiah untuk kakak pengantin" }, correct: "B" },
+                { id: "q3_8", text: "8. Selepas proses menimbang selesai, apakah yang dilakukan kepada kesemua barangan makanan pengimbang tersebut?", options: { A: "Disimpan di dalam stor keluarga selama setahun", B: "Disedekahkan sepenuhnya kepada penduduk kampung atau fakir miskin", C: "Dibakar di tengah padang", D: "Dihanyutkan ke dalam sungai Pitas" }, correct: "B" },
+                { id: "q3_9", text: "9. Siapakah yang mengetuai bacaan doa tolak bala semasa proses imbangan dacing berjalan?", options: { A: "Tok Imam atau Ketua Adat Orang Sungai", B: "Bobohizan Kadazandusun", C: "Pawangi Bisaya purba", D: "Bapa kandung kanak-kanak" }, correct: "B" },
+                { id: "q3_10", text: "10. Di manakah kawasan geografi khusus yang menjadi tumpuan amalan Adat Betimbang dalam soalan ini?", options: { A: "Sipitang", B: "Daerah Pitas, Sabah", C: "Kuala Penyu", D: "Wilayah Persekutuan Labuan" }, correct: "B" },
+                { id: "q3_11", text: "11. Apakah yang dimaksudkan dengan istilah 'bulan panas' dalam konteks kepercayaan adat Orang Sungai?", options: { A: "Musim kemarau tanpa hujan", B: "Bulan yang dipercayai membawa kecenderungan penyakit dan nasib malang", C: "Waktu menuai padi sawah", D: "Musim perkahwinan etnik" }, correct: "B" },
+                { id: "q3_12", text: "12. Bagaimanakah keadaan subjek semasa diletakkan di atas talam imbangan dacing?", options: { A: "Dikehendaki berdiri tegak tanpa bergerak", B: "Didudukkan dengan tenang (atau dipangku jika bayi) sambil diimbangi cermat", C: "Dibalut dengan kain hitam tebal", D: "Dikehendaki memegang senjata Tinipu" }, correct: "B" },
+                { id: "q3_13", text: "13. Amalan menyedekahkan barang penimbang selepas adat selesai melambangkan konsep spiritual apa?", options: { A: "Penebusan diri, pembersihan jiwa, dan amalan berkongsi rezeki", B: "Sistem perdagangan barter", C: "Bayaran cukai pintu kampung", D: "Denda kesalahan adat" }, correct: "B" },
+                { id: "q3_14", text: "14. Apakah buah kelapa yang diletakkan sebagai pengimbang melambangkan apa?", options: { A: "Simbol air kehidupan dan kesucian fizikal", B: "Alat memukul muzik", C: "Makanan utama berburu", D: "Pengganti kepala manusia" }, correct: "B" },
+                { id: "q3_15", text: "15. Adakah Adat Betimbang masih dipraktikkan secara meluas pada zaman sains moden ini?", options: { A: "Ya, di semua bandar besar", B: "Jarang dilakukan, kini lebih kepada pemeliharaan warisan sejarah komuniti", C: "Telah diharamkan oleh parlimen", D: "Wajib untuk semua rakyat Sabah" }, correct: "B" },
+                { id: "q3_16", text: "16. Apakah garam yang dijadikan bahan timbangan melambangkan unsur apa?", options: { A: "Rasa masin makanan", B: "Simbol pengawet semangat dan penolak unsur gangguan sihir", C: "Ubat penyakit kulit", D: "Pengganti wang tunai" }, correct: "B" },
+                { id: "q3_17", text: "17. Struktur dacing kayu tradisional diperbuat daripada jenis kayu yang bagaimana?", options: { A: "Kayu rapuh", B: "Kayu keras yang kuat dan tahan lama (seperti belian atau setaraf)", C: "Batang pisang hutan", D: "Buluh nipis" }, correct: "B" },
+                { id: "q3_18", text: "18. Mengapakah berat barang pengimbang mesti menyamai atau melebihi berat badan subjek?", options: { A: "Agar timbangan rosak", B: "Simbolik penebusan bala yang sempurna dan mencukupi", C: "Sengaja menyusahkan keluarga", D: "Syarat perdagangan antarabangsa" }, correct: "B" },
+                { id: "q3_19", text: "19. Apakah upacara sampingan yang sering dilakukan sejurus selepas proses menimbang selesai?", options: { A: "Merenjis air doa selamat / air tolak bala kepada subjek", B: "Menari tarian Pinakang agresif", C: "Memasukkan mayat ke Tajau", D: "Menyanyi lagu badikii" }, correct: "A" },
+                { id: "q3_20", text: "20. Adakah tetangga yang hadir turut mendoakan kesihatan subjek yang ditimbang?", options: { A: "Tidak, mereka hanya melihat", B: "Ya, seluruh komuniti hadir memberikan sokongan moral dan doa bersama", C: "Mereka dilarang bersuara", D: "Hanya kaum wanita sahaja" }, correct: "B" },
+                { id: "q3_21", text: "21. Dari segi bahasa, perkataan 'Pitas' merujuk kepada kawasan geografi etnik Orang Sungai di bahagian mana?", options: { A: "Pantai Barat Selatan", B: "Bahagian Utara Sabah", C: "Pedalaman Tengah", D: "Sempadan Sarawak" }, correct: "B" },
+                { id: "q3_22", text: "22. Menunaikan nazar melalui Adat Betimbang dilakukan sekiranya pesakit...", options: { A: "Meninggal dunia di hospital", B: "Telah sembuh daripada penyakit lama yang ditanggung", C: "Gagal mendapat pekerjaan", D: "Ingin berpindah ke daerah lain" }, correct: "B" },
+                { id: "q3_23", text: "23. Apakah gula pasir yang diletakkan pada dacing melambangkan harapan apa?", options: { A: "Kehidupan yang manis, harmoni dan bahagia bebas penderitaan", B: "Penyakit kencing manis", C: "Bahan lulur badan pengantin", D: "Simbol denda adat Langkah Sungai" }, correct: "B" },
+                { id: "q3_24", text: "24. Suku Orang Sungai di Pitas mempunyai kaitan rapat dengan aktiviti sosio-ekonomi...", options: { A: "Perdagangan kain sutera barat", B: "Kehidupan agraria, pertanian sungai dan memungut hasil alam", C: "Pembuatan tempayan seramik mewah", D: "Industri automotif pedalaman" }, correct: "B" },
+                { id: "q3_25", text: "25. Apakah nilai kemasyarakatan yang paling menonjol dalam pelaksanaan Adat Betimbang?", options: { A: "Sikap mementingkan diri sendiri", B: "Semangat gotong-royong, kebajikan sosial dan keprihatinan terhadap fakir", C: "Persaingan menunjuk kekayaan harta", D: "Pengekalan kasta golongan bangsawan" }, correct: "B" }
+            ],
+            4: [
+                { id: "q4_1", text: "1. Apakah tindakan awal keluarga teruna Brunei sebelum mengadakan majlis meminang rasmi?", options: { A: "Menghantar keris pusaka", B: "Menghantar utusan wanita terdekat untuk proses 'Membuka Mulut'", C: "Membayar denda ganti rugi dua kali ganda", D: "Menggantung bungkusan Damakan" }, correct: "B" },
+                { id: "q4_2", text: "2. Apakah objek emas wajib yang dibawa semasa majlis rasmi sebagai lambang ikatan awal pertunangan Kaum Brunei?", options: { A: "Keris lengkap sarung", B: "Cincin Gantian / Cincin Tanda", C: "Piala tembaga Gadur", D: "Dacing kayu" }, correct: "B" },
+                { id: "q4_3", text: "3. Apakah nama barangan hantaran adat tradisi yang menjadi 'kepala segala hantaran' dalam budaya Brunei?", options: { A: "Kipil dan Caamai", B: "Tepak Sirih Lengkap", C: "Buku nota perkahwinan", D: "Buaian kain kuning" }, correct: "B" },
+                { id: "q4_4", text: "4. Apakah yang dilambangkan oleh kehadiran daun sirih, pinang, kapur, dan gambir dalam hantaran?", options: { A: "Simbol rezeki makanan hutan", B: "Ikatan perjanjian yang suci, beradat, dan rasmi antara dua keluarga", C: "Bahan untuk Mandi Langir", D: "Ubat penyakit misteri" }, correct: "B" },
+                { id: "q4_5", text: "5. Perbincangan utama semasa majlis menghantar tanda merangkumi perkara berikut, KECUALI...", options: { A: "Jumlah hantaran belanja (berian)", B: "Tarikh akad nikah perkahwinan", C: "Silsilah nama pemburu Tinipu", D: "Denda adat jika pertunangan putus" }, correct: "C" },
+                { id: "q4_6", text: "6. Apakah denda adat yang lazim dikenakan sekiranya salah satu pihak memutuskan pertunangan tanpa alasan kukuh?", options: { A: "Hukuman penjara kampung", B: "Ganti rugi dua kali ganda daripada nilai hantaran yang dipersetujui", C: "Menyembelih seekor kucing hitam", D: "Dilarang berkahwin seumur hidup" }, correct: "B" },
+                { id: "q4_7", text: "7. Siapakah yang biasanya menganggotai rombongan awal 'Membuka Mulut' etnik Brunei?", options: { A: "Rombongan pemuda sebaya teruna", B: "Rombongan kecil wanita terhormat (ibu atau mak cik)", C: "Tok Imam dan Kadi daerah", D: "Bobolian purba" }, correct: "B" },
+                { id: "q4_8", text: "8. Daerah manakah di Sabah yang terkenal dengan komuniti etnik Brunei yang tebal dengan adat ini?", options: { A: "Kudat dan Pitas", B: "Papar, Beaufort, dan Sipitang", C: "Ranau dan Tambunan", D: "Tawau dan Semporna" }, correct: "B" },
+                { id: "q4_9", text: "9. Apakah fungsi utama Cincin Tanda dalam adat pertunangan Brunei?", options: { A: "Sebagai mas kahwin utama nikah", B: "Bukti fizikal ghaib", C: "Tanda ikatan rasmi bahawa gadis tersebut telah dipinang", D: "Hadiah untuk bapa mertua" }, correct: "C" },
+                { id: "q4_10", text: "10. Kebudayaan adat pertunangan Kaum Brunei di Sabah berlandaskan asimilasi antara...", options: { A: "Adat Melayu tua dan hukum-hakam Islam", B: "Fahaman pagan purba dan teknologi barat", C: "Adat resam Murut Tahol", D: "Konsep sekular sepenuhnya" }, correct: "A" },
+                { id: "q4_11", text: "11. Adakah hantaran pertunangan Brunei diletakkan di dalam bekas khas?", options: { A: "Tidak, hanya dalam beg plastik", B: "Ya, diletakkan di atas gangsa atau talam berhias dengan kain kencana", C: "Di dalam tempayan seramik Tajau", D: "Diikat pada pelepah kelapa" }, correct: "B" },
+                { id: "q4_12", text: "12. Apakah status gadis yang disiasat semasa proses 'Membuka Mulut'?", options: { A: "Kelayakan akademik", B: "Sama ada sudah berpunya, ditunangi orang lain atau belum", C: "Kemahiran menari Alai Bubu", D: "Jumlah simpanan wang tunai" }, correct: "B" },
+                { id: "q4_13", text: "13. Jika pihak perempuan bersetuju menerima tanda pertunangan, siapakah yang akan menyambut hantaran tersebut?", options: { A: "Gadis yang dipinang secara langsung", B: "Wakil keluarga terhormat atau ibu pihak perempuan", C: "Jiran paling muda", D: "Tok Kadi" }, correct: "B" },
+                { id: "q4_14", text: "14. Apakah maksud tersirat di sebalik buah gambir dalam komponen Tepak Sirih?", options: { A: "Rasa pahit kelat kehidupan", B: "Kecekalan, ketabahan, dan kebulatan tekad dalam menjaga hubungan", C: "Simbol denda ganti rugi", D: "Bahan pencuci tangan pelamin" }, correct: "B" },
+                { id: "q4_15", text: "15. Perbincangan menetapkan tarikh perkahwinan biasanya mengambil kira faktor apa?", options: { A: "Kitaran bulan astronomi barat", B: "Kesiapsediaan kewangan, hari baik mengikut kalendar Islam, dan kelapangan keluarga", C: "Musim berburu ikan Turongou", D: "Hari kelahiran bapa mertua" }, correct: "B" },
+                { id: "q4_16", text: "16. Mengapakah perbincangan denda putus tunang dibuat secara terang dan rasmi?", options: { A: "Untuk menggalakkan pergaduhan", B: "Sebagai jaminan maruah, komitmen tinggi, dan perlindungan hak kedua-dua pihak", C: "Syarat utama pendaftaran mahkamah sivil", D: "Untuk mengumpul dana kampung" }, correct: "B" },
+                { id: "q4_17", text: "17. Adakah pihak lelaki dibenarkan melawat tunangnya secara bebas selepas majlis selesai?", options: { A: "Ya, tanpa sebarang batasan", B: "Tidak, wajib menjaga tatasusila, batasan syarak, dan ditemani mahram", C: "Dilarang keluar rumah langsung", D: "Hanya boleh berjumpa di balai raya" }, correct: "B" },
+                { id: "q4_18", text: "18. Apakah kapur di dalam Tepak Sirih melambangkan sifat apa?", options: { A: "Hati yang bersih, tulus ikhlas, dan putih bersih tanpa prasangka", B: "Sifat marah dan dendam", C: "Bahan kosmetik wajah", D: "Denda adat" }, correct: "A" },
+                { id: "q4_19", text: "19. Apakah gelaran bagi wang belanja yang diserahkan oleh lelaki Brunei kepada perempuan?", options: { A: "Wang Buru", B: "Wang Berian / Belanja Hantaran", C: "Wang Gantung", D: "Sogit Sompusasawo" }, correct: "B" },
+                { id: "q4_20", text: "20. Jika pihak lelaki yang membatalkan pertunangan tanpa sebab munasabah, apakah status Cincin Tanda?", options: { A: "Wajib dipulangkan kepada lelaki", B: "Cincin Tanda tersebut hangus dan menjadi hak milik mutlak pihak perempuan", C: "Cincin dicampak ke dalam laut", D: "Diserah kepada ketua kampung" }, correct: "B" },
+                { id: "q4_21", text: "21. Jika pihak PEREMPUAN yang membatalkan pertunangan tanpa sebab, apakah tindakan mereka?", options: { A: "Hanya meminta maaf", B: "Wajib memulangkan cincin berserta ganti rugi dua kali ganda nilai hantaran", C: "Berpindah dari kampung tersebut", D: "Menjalani Adat Betimbang" }, correct: "B" },
+                { id: "q4_22", text: "22. Bahasa pertuturan etnik Brunei di Sabah mempunyai keunikan dialek yang dipanggil...", options: { A: "Bahasa Brunei Sabah", B: "Dialek Murut Suku Tahol", C: "Bahasa Bajau Pantai Timur", D: "Dialek Orang Sungai Pitas" }, correct: "A" },
+                { id: "q4_23", text: "23. Kehadiran pinang dalam tepak sirih membawa erti kiasan mengenai...", options: { A: "Ketinggian fizikal seseorang", B: "Sifat keturunan yang baik, berintegriti, dan berpendirian teguh", C: "Alat memburu tradisional", D: "Makanan ringan harian" }, correct: "B" },
+                { id: "q4_24", text: "24. Selesai majlis menghantar tanda, rombongan lelaki biasanya dijamu dengan hidangan apa?", options: { A: "Makanan ringan dan kuih-muih tradisional sebagai tanda kesyukuran", B: "Daging khinzir korban Sogit", C: "Ikan Turongou mentah", D: "Tiada hidangan dibenarkan" }, correct: "A" },
+                { id: "q4_25", text: "25. Apakah nilai teras yang ingin dipertahankan dalam adat pertunangan Brunei?", options: { A: "Keagungan kasta bangsawan sivil", B: "Sopan santun, musyawarah kekeluargaan, dan pemeliharaan maruah keturunan", C: "Kemahiran teknologi digital", D: "Sistem kasta ekonomi moden" }, correct: "B" }
+            ],
+            5: [
+                { id: "q5_1", text: "1. Bagaimanakah cara pengumuman awal kematian dilakukan dalam komuniti Kaum Bajau?", options: { A: "Menghantar sapu tangan bumbung", B: "Pukulan gong khas atau pemberitahuan segera kepada seluruh jiran tetangga", C: "Menyanyi lagu badikii", D: "Menyalakan api unggun ladang" }, correct: "B" },
+                { id: "q5_2", text: "2. Pengurusan jenazah masyarakat Sama-Bajau dilaksanakan sepenuhnya mengikut tatacara...", options: { A: "Fahaman animisme purba", B: "Syariat Islam (dimandikan, dikapankan, disembahyangkan, dikebumikan)", C: "Adat resam Tajau tempayan", D: "Ritual menimbang dacing" }, correct: "B" },
+                { id: "q5_3", text: "3. Haiwan peliharaan manakah yang dilarang keras melangkah mayat kerana badi buruk?", options: { A: "Ayam jantan Rundukan", B: "Kucing (terutamanya kucing hitam)", C: "Kerbau gantung", D: "Anjing buruan" }, correct: "B" },
+                { id: "q5_4", text: "4. Apakah pantang larang ahli keluarga terdekat dari segi luapan emosi semasa kematian?", options: { A: "Dilarang tersenyum langsung selama setahun", B: "Dilarang meratapi jenazah dengan tangisan meraung-raung / menjerit-jerit", C: "Dikehendaki membaca sajak bebas", D: "Wajib menari tarian Pinakang" }, correct: "B" },
+                { id: "q5_5", text: "5. Apakah objek yang WAJIB dinyalakan di sisi jenazah sepanjang berada di dalam rumah?", options: { A: "Tiga batang kayu api berbara", B: "Sebuah pelita minyak api atau lilin", C: "Gong Soludon berhias", D: "Bunga manggar berwarna-warni" }, correct: "B" },
+                { id: "q5_6", text: "6. Mengapakah pelita minyak api mesti sentiasa menyala di sudut rumah berdekatan mayat?", options: { A: "Sebagai hiasan pencahayaan estetik", B: "Dipercayai bagi menghalang kehadiran entiti ghaib negatif / roh jahat", C: "Untuk memanaskan suhu badan pengantin", D: "Arahan kementerian tenaga" }, correct: "B" },
+                { id: "q5_7", text: "7. Bolehkah ahli keluarga membiarkan jenazah bersendirian di dalam rumah tanpa peneman?", options: { A: "Ya, dibenarkan tidur di bilik lain", B: "Tidak, wajib ada ahli keluarga yang berjaga di sisi jenazah", C: "Hanya jiran sahaja boleh menjaga", D: "Jenazah dikunci dari luar" }, correct: "B" },
+                { id: "q5_8", text: "8. Apakah yang dilakukan oleh jiran tetangga Sama-Bajau apabila mendengar berita kematian?", options: { A: "Menolak hantaran Damakan", B: "Segera datang bergotong-royong membantu pengurusan dan memberi sumbangan", C: "Menjalani Adat Betimbang", D: "Dilarang keluar rumah 3 hari" }, correct: "B" },
+                { id: "q5_9", text: "9. Mengapakah tangisan yang meraung-raung dilarang dalam pantang larang kematian Bajau?", options: { A: "Kerana mengganggu ketenteraman jiran tidur", B: "Dipercayai akan menyiksa dan memberatkan perjalanan roh si mati", C: "Boleh merosakkan struktur dinding rumah", D: "Denda ganti rugi dua kali ganda" }, correct: "B" },
+                { id: "q5_10", text: "10. Etnik Sama-Bajau di Sabah terbahagi kepada dua kelompok geografi utama, iaitu...", options: { A: "Bajau Sivil dan Bajau Pagan", B: "Bajau Pantai Barat (Kota Belud) dan Bajau Pantai Timur (Semporna)", C: "Bajau Tajau dan Bajau Dacing", D: "Bajau Pitas dan Bajau Labuan" }, correct: "B" },
+                { id: "q5_11", text: "11. Apakah kain penutup keranda jenazah Bajau yang sering digunakan semasa perarakan?", options: { A: "Kain hitam pekat", B: "Kain hijau bersulam ayat suci Al-Quran atau kain putih", C: "Kain kuning berlapis rotan", D: "Pakaian Sapangadak" }, correct: "B" },
+                { id: "q5_12", text: "12. Selepas jenazah dikebumikan, adakah diadakan majlis tahlil keagamaan?", options: { A: "Tidak, adat tamat serta-merta", B: "Ya, majlis tahlil dan doa selamat diadakan pada malam-malam tertentu (1-7 hari)", C: "Diadakan tarian Migol Miandak", D: "Menimbang berat dacing kelapa" }, correct: "B" },
+                { id: "q5_13", text: "13. Apakah larangan utama bagi tetamu yang menziarahi rumah kematian dari segi pemakaian?", options: { A: "Dilarang memakai pakaian berwarna-warni yang terlalu terang / mencolok mata", B: "Wajib memakai baju sukan lengkap", C: "Dikehendaki memakai sarung kain hitam kepala", D: "Hanya boleh memakai sut barat" }, correct: "A" },
+                { id: "q5_14", text: "14. Mengapakah kucing hitam amat ditakuti daripada mendekati mayat?", options: { A: "Kerana kucing boleh memakan kain kafan", B: "Mitos lama mendakwa kuasanya boleh membangkitkan mayat / mendatangkan badi", C: "Kerana kucing takut pada pelita minyak", D: "Menyebabkan denda wang gantung" }, correct: "B" },
+                { id: "q5_15", text: "15. Apakah zikir atau bacaan yang sentiasa berkumandang semasa jenazah sedang dimandikan?", options: { A: "Mentera purba Mononsob", B: "Alunan ayat-ayat suci Al-Quran, kalimah syahadah, dan selawat", C: "Nyanyian pantun Mukun", D: "Zikir tarian Alai Bubu" }, correct: "B" },
+                { id: "q5_16", text: "16. Bagaimanakah proses membawa jenazah keluar dari rumah menuju ke tanah perkuburan?", options: { A: "Dihanyutkan melalui perahu rakit", B: "Diangkat di dalam keranda kayu dengan penuh tertib dan penghormatan", C: "Dimasukkan ke dalam Tajau besar", D: "Diseret di atas tanah" }, correct: "B" },
+                { id: "q5_17", text: "17. Adakah amalan menyediakan makanan (sedekah tahlil) dilakukan oleh keluarga si mati?", options: { A: "Tidak, haram dilakukan", B: "Ya, menyediakan makanan untuk tetamu yang datang menyedekahkan doa tahlil", C: "Hanya untuk imam sahaja", D: "Makanan diletakkan di bumbung" }, correct: "B" },
+                { id: "q5_18", text: "18. Apakah pantang larang bagi ahli keluarga semasa menyapu sampah di rumah kematian?", options: { A: "Dilarang menyapu sampah keluar rumah sehinggalah jenazah dikebumikan", B: "Wajib menyapu sampah setiap 10 minit", C: "Menggunakan penyapu besi", D: "Sampah mesti dibakar di ruang tamu" }, correct: "A" },
+                { id: "q5_19", text: "19. Apakah penanda kubur (nasihat adat) yang diletakkan di atas makam jenazah Bajau?", options: { A: "Batu marmar import mewah", B: "Batu nisan kayu tradisional atau batu sungai mengikut syarak", C: "Gong Botukul yang dipecahkan", D: "Sepasang baju Sapangadak" }, correct: "B" },
+                { id: "q5_20", text: "20. Sepanjang tempoh berkabung, adakah ahli keluarga dibenarkan mengadakan pesta hiburan gembira?", options: { A: "Ya, digalakkan untuk menghilangkan kesedihan", B: "Tidak, wajib menghormati tempoh berkabung dan menjaga adab ketenteraman", C: "Hanya boleh menari Pinakang", D: "Dibenarkan jika membayar denda Buru" }, correct: "B" },
+                { id: "q5_21", text: "21. Apakah peranan utama golongan belia/pemuda komuniti Bajau semasa kematian?", options: { A: "Membuat hiasan buaian kain", B: "Bergotong-royong menggali liang lahad dan mengangkat keranda", C: "Membaca mantera ghaib purba", D: "Menimbang dacing kayu" }, correct: "B" },
+                { id: "q5_22", text: "22. Kehadiran pelita di sisi mayat mencerminkan sisa pengaruh unsur apa sebelum kedatangan Islam?", options: { A: "Pengaruh teknologi sivil digital", B: "Sisa kepercayaan animisme kuno tentang perlindungan api terhadap roh", C: "Adat resam Melayu Brunei", D: "Falsafah agraria Kimaragang" }, correct: "B" },
+                { id: "q5_23", text: "23. Apakah hukum menguruskan jenazah sesama Muslim dalam masyarakat Bajau?", options: { A: "Fardhu Kifayah (tanggungjawab bersama seluruh komuniti)", B: "Fardhu Ain untuk bapa sahaja", C: "Hukum adat sukarela", D: "Dilarang keras oleh ketua kaum" }, correct: "A" },
+                { id: "q5_24", text: "24. Mengapakah tetamu digalakkan memberikan 'sedekah kilat' (wang khairat) kepada keluarga si mati?", options: { A: "Untuk membeli hadiah perkahwinan", B: "Membantu meringankan beban kos pengebumian dan kebajikan keluarga", C: "Sebagai bayaran denda Langkah Sungai", D: "Untuk mengumpul dana parti" }, correct: "B" },
+                { id: "q5_25", text: "25. Apakah pengajaran teras daripada adat dan pantang larang kematian etnik Bajau?", options: { A: "Kepakaran menyusun strategi perang", B: "Keprihatinan sosial, penghormatan tinggi terhadap maruah manusia, dan ketaatan syarak", C: "Mengutamakan hiburan larut malam", D: "Menghapuskan hubungan kekeluargaan purba" }, correct: "B" }
+            ],
+            6: [
+                { id: "q6_1", text: "1. Apakah nama upacara pembersihan fizikal dan spiritual pengantin Brunei sebelum akad nikah?", options: { A: "Mandi Langir", B: "Istiadat Badak-Badak Mandi (Mandi Berbedak)", C: "Adat Pasak Indung", D: "Mibulugu" }, correct: "B" },
+                { id: "q6_2", text: "2. Apakah bahan utama lulur yang disapu pada tubuh dan muka pengantin semasa upacara Mandi Berbedak?", options: { A: "Lulur beras kunyit hitam", B: "Bedak Sejuk Tradisional dicampur air mawar dan herba wangi", C: "Darah khinzir korban Sogit", D: "Adunan kapur sirih Damakan" }, correct: "B" },
+                { id: "q6_3", text: "3. Bilakah waktu pelaksanaan upacara 'Malam Berinai' dalam silsilah perkahwinan Brunei?", options: { A: "Setahun selepas akad nikah", B: "Sebelah malam sebelum hari persandingan utama", C: "Tepat pada waktu subuh perkahwinan", D: "Semasa proses merisik" }, correct: "B" },
+                { id: "q6_4", text: "4. Apakah bahan alami yang ditumbuk halus untuk menghiasi jari-jemari tangan dan kaki pengantin?", options: { A: "Kayu langir sungai", B: "Daun inai asli", C: "Buah kelapa muda", D: "Daun piring-piring" }, correct: "B" },
+                { id: "q6_5", text: "5. Berapakah jumlah tetamu kehormat (biasanya angka ganjil) yang melakukan upacara menepung tawar di pelaminan?", options: { A: "3 orang sahaja", B: "7 orang (atau bilangan ganjil terpilih)", C: "12 orang saksi sivil", D: "Semua kanak-kanak kampung" }, correct: "B" },
+                { id: "q6_6", text: "6. Apakah bahan taburan yang digunakan oleh para tetamu semasa melakukan tepung tawar?", options: { A: "Garam masin dan gula pasir dacing", B: "Beras kunyit, bertih, dan renjisan air mawar", C: "Daun sirih kering Damakan", D: "Arang belian hancur" }, correct: "B" },
+                { id: "q6_7", text: "7. Apakah matlamat rohani daripada ritual menepung tawar pengantin Brunei?", options: { A: "Menentukan harga mas kahwin", B: "Memohon doa restu, menolak bala, dan menaikkan seri wajah mempelai", C: "Mengajar pengantin memasak", D: "Denda adat Langkah Sungai" }, correct: "B" },
+                { id: "q6_8", text: "8. Bagaimanakah kedudukan pengantin semasa upacara Malam Berinai / Malam Berbedak berjalan?", options: { A: "Duduk bersimpuh menghadap dinding pelamin", B: "Duduk dengan gah di atas singgahsana pelaminan berhias indah", C: "Berdiri di luar pekarangan rumah", D: "Diletakkan di dalam buaian kain" }, correct: "B" },
+                { id: "q6_9", text: "9. Siapakah yang menyapu bedak sejuk tradisi ke muka pengantin semasa Istiadat Badak-Badak Mandi secara bergilir?", options: { A: "Orang tidak dikenali", B: "Ahli keluarga terdekat dan tetua yang dihormati sebagai tanda restu", C: "Hanya kanak-kanak lelaki sahaja", D: "Bomoh purba Bobolian" }, correct: "B" },
+                { id: "q6_10", text: "10. Apakah suasana muzik yang memeriahkan upacara adat Malam Berinai etnik Brunei?", options: { A: "Muzik rock barat", B: "Paluan kompang, gulingtangan atau alunan zikir/selawat ke atas nabi", C: "Bunyi bising tarian Alai Bubu", D: "Suasana sepi tanpa bunyi" }, correct: "B" },
+                { id: "q6_11", text: "11. Apakah kiasan di sebalik 'warna merah' hasil tumbukan daun inai pada jari pengantin?", options: { A: "Simbol kemarahan keluarga", B: "Lambang kebahagiaan, kesuburan, dan status baharu raja sehari", C: "Tanda denda adat kesalahan", D: "Warna rasmi berburu Tinipu" }, correct: "B" },
+                { id: "q6_12", text: "12. Di manakah biasanya Istiadat Badak-Badak Mandi (fasa luar) dilaksanakan?", options: { A: "Di dalam bilik gelap", B: "Di pekarangan rumah atau pentas terbuka khas yang dihiasi daun pisang/kelapa", C: "Di tebing sungai Pitas", D: "Di balai polis daerah" }, correct: "B" },
+                { id: "q6_13", text: "13. Bedak sejuk tradisional etnik Brunei diperbuat daripada bahan asas apa?", options: { A: "Tepung gandum kedai", B: "Beras murni yang direndam lama dan diproses halus secara buatan sendiri", C: "Kapur dinding putih", D: "Tanah liat ladang" }, correct: "B" },
+                { id: "q6_14", text: "14. Apakah fungsi air mawar dalam ritual renjisan tepung tawar perkahwinan Brunei?", options: { A: "Sebagai bahan minuman pengantin", B: "Simbol keharuman, kesegaran hidup baru, dan ketenteraman jiwa", C: "Ubat penyakit mata", D: "Bahan memadam api bara" }, correct: "B" },
+                { id: "q6_15", text: "15. Adakah pengantin lelaki juga menjalani upacara Malam Berbedak / Berinai ini?", options: { A: "Tidak boleh sama sekali", B: "Ya, dijalankan secara berasingan (majlis lelaki dan majlis perempuan)", C: "Hanya pengantin lelaki sahaja yang wajib", D: "Wajib digandakan mengikut Tinantangap" }, correct: "B" },
+                { id: "q6_16", text: "16. Apakah hiasan kepala yang sering dipakai oleh pengantin wanita semasa majlis Malam Berbedak?", options: { A: "Topi kasual", B: "Mahkota tradisional berserta hiasan bunga kencana yang sarat", C: "Kain hitam penutup mayat", D: "Kerudung tipis menghadap dinding" }, correct: "B" },
+                { id: "q6_17", text: "17. Pakaian pengantin semasa Malam Berbedak Brunei Sabah biasanya menggunakan warna tradisional apa?", options: { A: "Warna kelabu pudar", B: "Warna-warna terang atau songket tenunan Brunei yang mewah", C: "Kain putih kapan", D: "Daun nipah kering" }, correct: "B" },
+                { id: "q6_18", text: "18. Apakah bertih (padi yang digoreng tanpa minyak hingga meletup) melambangkan apa?", options: { A: "Simbol kemusnahan harta", B: "Lambang perkembangan zuriat yang subur, rezeki melimpah, dan kemakmuran", C: "Makanan berburu Tinipu", D: "Denda dacing penimbang" }, correct: "B" },
+                { id: "q6_19", text: "19. Selesai upacara Malam Berinai, inai di jari pengantin akan dibiarkan selama mana sebelum dibasuh?", options: { A: "Dibasuh serta-merta dalam masa 1 minit", B: "Dibiarkan semalaman sehingga kering sepenuhnya bagi menghasilkan warna pekat", C: "Dibalut dengan daun pisang selama seminggu", D: "Dicuci menggunakan air kayu langir" }, correct: "B" },
+                { id: "q6_20", text: "20. Apakah keunikan penataan pelamin (singgahsana) etnik Brunei semasa Malam Berinai?", options: { A: "Hanya menggunakan kerusi kayu biasa", B: "Sarat dengan hiasan kain bertekstur emas, bantal bersulam, dan lampu warisan", C: "Diletakkan tempayan Tajau di kiri kanan", D: "Pelamin dibina di atas muara sungai" }, correct: "B" },
+                { id: "q6_21", text: "21. Adakah komuniti tetangga turut hadir menyaksikan keindahan Malam Berinai?", options: { A: "Dilarang hadir kerana majlis sulit", B: "Ya, seluruh tetangga dan jemputan hadir memeriahkan majlis gilang-gemilang ini", C: "Hanya imam kampung sahaja", D: "Hanya dihadiri oleh golongan belia lelaki" }, correct: "B" },
+                { id: "q6_22", text: "22. Nilai estatika dalam adat perkahwinan Brunei mencerminkan pengaruh tamadun apa?", options: { A: "Tamadun sekular barat", B: "Kesultanan Melayu Islam Brunei yang kaya dengan protokol istana", C: "Kepercayaan pagan Murut Suku Tahol", D: "Falsafah pertanian Kimaragang utara" }, correct: "B" },
+                { id: "q6_23", text: "23. Apakah perlakuan pengantin semasa tetamu melakukan renjisan tepung tawar?", options: { A: "Menari agresif di atas pelamin", B: "Duduk dengan sopan, menundukkan kepala sedikit sebagai tanda hormat", C: "Membaca jampi mantera Alai Bubu", D: "Menyuap ikan Turongou" }, correct: "B" },
+                { id: "q6_24", text: "24. Mengapakah bilangan tetamu penepung tawar ditetapkan dalam angka ganjil (seperti 5, 7 atau 9)?", options: { A: "Mengikut sistem dacing kayu", B: "Mengikut tradisi turun-temurun Melayu Islam yang menyukai angka ganjil", C: "Kerana kekurangan ruang pelamin", D: "Arahan bertulis kadi sivil" }, correct: "B" },
+                { id: "q6_25", text: "25. Apakah objektif utama pemeliharaan Istiadat Badak-Badak Mandi dan Malam Berinai?", options: { A: "Mengekalkan dominasi teknologi digital", B: "Memelihara keindahan tradisi warisan leluhur dan mengangkat martabat perkahwinan", C: "Mengumpul wang denda ganti rugi", D: "Menghapuskan sistem kekeluargaan" }, correct: "B" }
+            ],
+            7: [
+                { id: "q7_1", text: "1. Apakah nama adat kematian tradisi kuno yang unik bagi Kaum Murut Suku Tahol?", options: { A: "Adat Kematian Tradisi Tajau (Tempayan)", B: "Ritual Tarian Alai Bubu", C: "Adat Pasak Indung Naik Buai", D: "Adat Betimbang Dacing" }, correct: "A" },
+                { id: "q7_2", text: "2. Apakah objek seramik besar yang digunakan sebagai ganti keranda kayu untuk memasukkan mayat?", options: { A: "Gadur tembaga", B: "Tajau (tempayan seramik besar)", C: "Buaian rotan tebal", D: "Tepak hantaran" }, correct: "B" },
+                { id: "q7_3", text: "3. Bagaimanakah posisi fizikal mayat si mati dibentuk agar muat masuk ke dalam mulut tempayan Tajau?", options: { A: "Ditegakkan berdiri lurus", B: "Posisi janin (merapat lutut ke bahagian dada) dengan cermat", C: "Diarahkan meniarap panjang", D: "Dipotong menjadi bahagian kecil" }, correct: "B" },
+                { id: "q7_4", text: "4. Selain sebagai wadah pengebumian, Tajau dalam masyarakat Murut Tahol melambangkan...", options: { A: "Alat mengumpul air hujan ladang", B: "Simbol status sosial, harta pusaka berharga, dan penghormatan tertinggi", C: "Hadiah perkahwinan Langkah Sungai", D: "Bekas menyimpan barang hantaran cincin" }, correct: "B" },
+                { id: "q7_5", text: "5. Apakah bahan alami hutan yang digunakan untuk memeterai (seal) penutup Tajau selepas mayat dimasukkan?", options: { A: "Simen konkrit moden", B: "Damar pokok hutan", C: "Lulur beras kunyit", D: "Minyak kelapa muda" }, correct: "B" },
+                { id: "q7_6", text: "6. Apakah objek yang sering dijadikan penutup utama mulut tempayan Tajau kematian?", options: { A: "Tikar mengkuang lipat", B: "Penutup khas seramik atau gong lama", C: "Dacing kayu tradisional", D: "Sapu tangan Damakan" }, correct: "B" },
+                { id: "q7_7", text: "7. Apakah nama proses ritual susulan yang dilakukan selepas beberapa tahun mayat reput di dalam Tajau?", options: { A: "Pengebumian Sekunder (membersihkan tulang-belulang untuk dipindah ke tempayan kecil)", B: "Majlis persandingan Maganda", C: "Istiadat Badak-Badak Mandi", D: "Upacara Mononsob bara api" }, correct: "A" },
+                { id: "q7_8", text: "8. Suku Tahol merupakan salah satu sub-etnik terbesar daripada rumpun kaum mana?", options: { A: "Kaum Bisaya", B: "Kaum Murut", C: "Kaum Orang Sungai", D: "Kaum Tidung" }, correct: "B" },
+                { id: "q7_9", text: "9. Di manakah kawasan pedalaman Sabah yang menjadi geografi utama komuniti Murut Tahol?", options: { A: "Pitas dan Beluran", B: "Tenom, Pensiangan, dan silsilah sempadan pedalaman", C: "Papar dan Beaufort", D: "Kudat pantai barat" }, correct: "B" },
+                { id: "q7_10", text: "10. Mengapakah kualiti dan nilai sejarah sesebuah Tajau sangat dititikberatkan oleh keluarga?", options: { A: "Kerana Tajau akan dijual ke luar negara", B: "Mencerminkan darjat si mati dan lambang warisan pusaka keluarga yang ditinggalkan", C: "Untuk kegunaan menimbang dacing", D: "Sebagai syarat lesen sivil" }, correct: "B" },
+                { id: "q7_11", text: "11. Bagaimanakah reka bentuk fizikal Tajau tradisi Murut Suku Tahol?", options: { A: "Diperbuat daripada plastik lutsinar", B: "Tempayan tanah liat/seramik tebal, kadangkala mempunyai ukiran naga atau motif alam", C: "Kotak kayu segi empat tepat biasa", D: "Bekas logam tembaga nipis" }, correct: "B" },
+                { id: "q7_12", text: "12. Adakah mayat ditumpangkan pakaian tradisional semasa dimasukkan ke dalam Tajau?", options: { A: "Tidak, dibiarkan tanpa sebarang kain", B: "Ya, dipakaikan busana terbaik tradisi Murut sebagai penghormatan terakhir", C: "Dibalut dengan kain kuning Pasak Indung", D: "Dipakaikan baju Sapangadak" }, correct: "B" },
+                { id: "q7_13", text: "13. Di manakah Tajau yang berisi mayat tersebut diletakkan pada zaman purba lama?", options: { A: "Di dalam bilik tidur utama", B: "Di kawasan gua batu kapur, pondok perkuburan khas atau ditanam sebahagiannya", C: "Dihanyutkan ke tengah laut lepas", D: "Digantung di bumbung ruang tamu" }, correct: "B" },
+                { id: "q7_14", text: "14. Apakah nama cecair penutup ghaib damar pokok dalam istilah alam hutan?", options: { A: "Sogit alam", B: "Damar / Geta pokok khusus pelindung", C: "Air mawar perkahwinan", D: "Tapai Kinomol" }, correct: "B" },
+                { id: "q7_15", text: "15. Mengapakah posisi lutut rapat ke dada (posisi janin) dipilih dalam pengebumian Tajau?", options: { A: "Sengaja untuk menyiksa mayat", B: "Simbolik kembali ke alam asal (seperti keadaan bayi di dalam rahim ibu) dan kesesuaian ruang", C: "Mengikut arahan undang-undang sivil", D: "Bagi memudahkan proses menimbang dacing" }, correct: "B" },
+                { id: "q7_16", text: "16. Adakah upacara pengebumian Tajau melibatkan perkumpulan seluruh anak buah kampung?", options: { A: "Tidak, ia majlis rahsia bunian", B: "Ya, seluruh ahli keluarga, kerabat, dan penduduk kampung hadir berhimpun memberi penghormatan", C: "Hanya dihadiri oleh 3 orang wanita pemukul rempana", D: "Dilarang dihadiri oleh jiran tetangga" }, correct: "B" },
+                { id: "q7_17", text: "17. Pengebumian sekunder (pembersihan tulang) membuktikan masyarakat Murut Tahol sangat menjaga...", options: { A: "Kebersihan alam sekitar komersial", B: "Kesucian, silsilah keturunan, dan ikatan kasih sayang yang tidak putus terhadap si mati", C: "Industri pembuatan sabun moden", D: "Sistem perdagangan barter" }, correct: "B" },
+                { id: "q7_18", text: "18. Apakah barangan pusaka berharga lain yang kadangkala dimasukkan ke dalam Tajau bersama mayat?", options: { A: "Peralatan elektronik moden", B: "Barangan perhiasan manik pusaka, senjata tradisi atau barangan kecil berharga si mati", C: "Bekas barangan Caamai kosong", D: "Kuih penyaram dan kuih cincin" }, correct: "B" },
+                { id: "q7_19", text: "19. Bagaimanakah status undang-undang adat Tajau pada era moden masa kini?", options: { A: "Wajib dilakukan untuk semua kematian di Sabah", B: "Kebanyakannya telah diganti dengan pengebumian sivil Islam/Kristian, namun sejarahnya dihormati tinggi", C: "Telah dipadamkan daripada buku sejarah", D: "Menjadi trend komersial hotel mewah" }, correct: "B" },
+                { id: "q7_20", text: "20. Apakah bunyi-bunyian tradisi yang mengiringi perarakan kematian etnik Murut Tahol?", options: { A: "Nyanyian pantun gembira", B: "Paluan gong duka (tatanan bunyi khas ratapan kematian)", C: "Tiupan seruling tarian Alai Bubu", D: "Suasana sunyi total tanpa instrumen" }, correct: "B" },
+                { id: "q7_21", text: "21. Dari segi pembuatan, sesebuah Tajau antik purba diperoleh melalui aktiviti apa pada zaman dahulu?", options: { A: "Kilang pembuatan plastik bandar", B: "Perdagangan barter masa silam dengan pedagang China (seramik import lama)", C: "Anyaman rotan buatan tangan pemuda", D: "Hasil buruan senjata Tinipu" }, correct: "B" },
+                { id: "q7_22", text: "22. Pemindahan tulang-belulang ke tempayan kecil melambangkan fasa akhir si mati telah...", options: { A: "Berpindah ke kampung seberang", B: "Mencapai kedamaian abadi di alam roh leluhur mengikut kepercayaan lama", C: "Gagal menjalani denda adat", D: "Menjadi ahli jawatankuasa perkampungan" }, correct: "B" },
+                { id: "q7_23", text: "23. Apakah pengajaran utama daripada pengorbanan harta Tajau berharga tinggi untuk pengebumian?", options: { A: "Sifat tamak kedekut keluarga", B: "Nilai kasih sayang, pengorbanan material demi maruah dan penghormatan terakhir ahli keluarga", C: "Kelemahan sistem ekonomi agraria", D: "Keutamaan pelaburan pasaran saham sivil" }, correct: "B" },
+                { id: "q7_24", text: "24. Apakah nama upacara tarian duka ritual yang kadangkala diadakan oleh etnik Murut semasa berkabung?", options: { A: "Tarian Pinakang gembira", B: "Tarian ritual magis ratapan atau penghormatan roh", C: "Mukun berbalas pantun", D: "Tarian Alai Bubu kain hitam" }, correct: "B" },
+                { id: "q7_25", text: "25. Mengapakah dokumentasi warisan Adat Kematian Tradisi Tajau ini penting untuk generasi muda?", options: { A: "Untuk menggalakkan aktiviti menggali kubur lama", B: "Mengekalkan khazanah identiti budaya bangsa, antropologi Sabah, dan menghargai kepelbagaian etnik", C: "Bagi mempromosikan barangan seramik plastik moden", D: "Sebagai syarat lulus ujian memandu" }, correct: "B" }
+            ]
+        };
+
+        let currentPhase = 1;
+
+        function initApp() {
+            loadNotes(currentPhase);
+            for (let i = 1; i <= 7; i++) {
+                renderQuiz(i, `p${i}-questions`);
+            }
+            updateUIProgress();
+        }
+
+        function loadNotes(phase) {
+            document.getElementById("notes-content").innerHTML = notesData[phase];
+            document.getElementById("notes-content").scrollTop = 0;
+        }
+
+        function renderQuiz(phase, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+            const questions = quizQuestions[phase];
+
+            questions.forEach((q) => {
+                const card = document.createElement("div");
+                card.className = "question-card";
+                card.id = `card_${q.id}`;
+
+                const qText = document.createElement("div");
+                qText.className = "question-text";
+                qText.innerText = q.text;
+                card.appendChild(qText);
+
+                const optsList = document.createElement("ul");
+                optsList.className = "options-list";
+
+                Object.keys(q.options).forEach(key => {
+                    const li = document.createElement("li");
+                    li.className = "option-item";
+                    li.id = `opt_${q.id}_${key}`;
+                    li.onclick = function() { selectOption(q.id, key); };
+
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = `name_${q.id}`;
+                    radio.value = key;
+                    radio.id = `radio_${q.id}_${key}`;
+
+                    const label = document.createElement("span");
+                    label.innerText = `${key}. ${q.options[key]}`;
+
+                    li.appendChild(radio);
+                    li.appendChild(label);
+                    optsList.appendChild(li);
+                });
+
+                card.appendChild(optsList);
+                container.appendChild(card);
+            });
+        }
+
+        function selectOption(qId, key) {
+            const questions = quizQuestions[currentPhase];
+            const q = questions.find(item => item.id === qId);
+            Object.keys(q.options).forEach(k => {
+                document.getElementById(`opt_${qId}_${k}`).style.background = "#f1f5f9";
+            });
+
+            document.getElementById(`radio_${qId}_${key}`).checked = true;
+            document.getElementById(`opt_${qId}_${key}`).style.background = "#cbd5e1";
+        }
+
+        function checkPhase(phase) {
+            const questions = quizQuestions[phase];
+            let allCorrect = true;
+            let wrongCount = 0;
+
+            questions.forEach(q => {
+                const radios = document.getElementsByName(`name_${q.id}`);
+                let selectedValue = null;
+                for (let r of radios) {
+                    if (r.checked) {
+                        selectedValue = r.value;
+                        break;
+                    }
+                }
+
+                const card = document.getElementById(`card_${q.id}`);
+                card.classList.remove("error-flash");
+
+                Object.keys(q.options).forEach(k => {
+                    document.getElementById(`opt_${q.id}_${k}`).className = "option-item";
+                });
+
+                if (selectedValue === q.correct) {
+                    document.getElementById(`opt_${q.id}_${q.correct}`).classList.add("correct");
+                } else {
+                    allCorrect = false;
+                    wrongCount++;
+                    card.classList.add("error-flash");
+                    if (selectedValue !== null) {
+                        document.getElementById(`opt_${q.id}_${selectedValue}`).classList.add("wrong");
+                    }
+                }
+            });
+
+            const msgDiv = document.getElementById(`p${phase}-msg`);
+            if (allCorrect) {
+                msgDiv.style.color = "var(--secondary)";
+                if (phase < 7) {
+                    msgDiv.innerHTML = `🎉 Hebat! Kesemua 25 soalan Fasa ${phase} tepat. Membuka fasa adat seterusnya...`;
+                    setTimeout(() => { advancePhase(phase + 1); }, 2200);
+                } else {
+                    msgDiv.innerHTML = "🏆 Selamat! Anda telah mencapai tahap 'Mastery' tertinggi dengan menjawab tepat kesemua 175 soalan adat resam Sabah!";
+                    currentPhase = 7;
+                    updateUIProgress();
+                }
+            } else {
+                msgDiv.style.color = "var(--accent)";
+                msgDiv.innerHTML = `❌ Gagal mara. Terdapat ${wrongCount} soalan yang salah atau belum dijawab. Sila perbetulkan kad bertanda merah berpandukan nota rujukan di kiri.`;
+            }
+        }
+
+        function advancePhase(nextPhase) {
+            document.getElementById(`phase${currentPhase}-ui`).classList.remove("active");
+            currentPhase = nextPhase;
+            document.getElementById(`phase${currentPhase}-ui`).classList.add("active");
+            loadNotes(currentPhase);
+            updateUIProgress();
+            document.querySelector('.quiz-panel').scrollTop = 0;
+        }
+
+        function updateUIProgress() {
+            let pct = ((currentPhase - 1) / 7) * 100;
+            const msg = document.getElementById("p7-msg") ? document.getElementById("p7-msg").innerText : "";
+            if (msg.includes("Selamat")) pct = 100;
+
+            document.getElementById("p-bar").style.width = `${pct}%`;
+
+            const titles = {
+                1: "Fasa 1: Kaum Bisaya (Tarian Alai Bubu)",
+                2: "Fasa 2: Kaum Tidung (Adat Pasak Indung / Naik Buai)",
+                3: "Fasa 3: Kaum Orang Sungai di Pitas (Adat Betimbang)",
+                4: "Fasa 4: Kaum Brunei (Adat Pertunangan)",
+                5: "Fasa 5: Kaum Bajau (Adat & Pantang Larang Kematian)",
+                6: "Fasa 6: Kaum Brunei (Istiadat Badak-Badak Mandi & Malam Berinai)",
+                7: "Fasa 7: Kaum Murut Suku Tahol (Adat Kematian Tradisi Tajau)"
+            };
+            document.getElementById("stage-indicator").innerText = titles[currentPhase];
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
